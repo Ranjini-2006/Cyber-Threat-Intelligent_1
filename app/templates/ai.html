@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - CTI Dashboard{% endblock %}
+
+{% block content %}
+<script>document.body.classList.add('ai-page');</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai.css') }}">
+
+<div class="max-w-4xl mx-auto space-y-12 py-12">
+    <div class="text-center">
+        <i class="fas fa-robot text-8xl text-purple-400 mb-6 opacity-80"></i>
+        <h1 class="text-5xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent mb-6">
+            AI Assistant
+        </h1>
+        <p class="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">Intelligent assistant for cybersecurity insights, threat analysis, and technical guidance</p>
+    </div>
+
+    <div class="card bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-2 border-purple-400/30 backdrop-blur-xl">
+        <div class="text-center p-12">
+            <button onclick="toggleChat()" id="aiToggle" class="text-5xl p-8 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 mb-12 font-bold hover:scale-105">
+                <i class="fas fa-comments mr-4"></i>Ask AI
+            </button>
+            <h2 class="text-3xl font-bold text-white mb-6">Cyber Intelligence Assistant</h2>
+            <p class="text-purple-100 text-xl max-w-2xl mx-auto">Get instant answers on threats, best practices, compliance, and security operations</p>
+        </div>
+    </div>
+
+    <div id="aiChat" style="display:none;" class="space-y-6">
+        <!-- Welcome Section with Quick Queries -->
+        <div class="card bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 shadow-xl">
+            <div class="p-10 text-center">
+                <i class="fas fa-sparkles text-6xl text-purple-500 mb-8"></i>
+                <h3 class="text-3xl font-bold text-gray-800 mb-6">Ready to assist!</h3>
+                <p class="text-lg text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">Try these popular cybersecurity queries or ask anything:</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <button onclick="quickQuery('What is phishing and prevention methods?')" class="btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        Phishing Prevention
+                    </button>
+                    <button onclick="quickQuery('How to hunt for threats in logs?')" class="btn bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        Threat Hunting
+                    </button>
+                    <button onclick="quickQuery('Zero Trust implementation steps')" class="btn bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        Zero Trust
+                    </button>
+                    <button onclick="quickQuery('Ransomware incident response')" class="btn bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        Ransomware
+                    </button>
+                    <button onclick="quickQuery('Cloud security best practices')" class="btn bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        Cloud Security
+                    </button>
+                    <button onclick="quickQuery('API security checklist')" class="btn bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white px-8 py-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        API Security
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="max-w-3xl mx-auto">
+            <div class="flex gap-4 p-1 bg-gray-100 rounded-3xl shadow-inner">
+                <textarea id="aiQuery" placeholder="Ask anything you want..." class="flex-1 p-6 bg-white border-none rounded-3xl focus:ring-4 focus:ring-purple-300 focus:outline-none text-xl shadow-sm placeholder-gray-500 resize-none" rows="3"></textarea>
+                <button onclick="askAI()" class="btn bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 px-12 py-6 rounded-3xl shadow-xl hover:shadow-2xl text-white font-bold whitespace-nowrap text-lg transition-all">
+                    <i class="fas fa-paper-plane mr-2"></i>Send
+                </button>
+            </div>
+        </div>
+
+        <!-- Response Area -->
+        <div id="aiResponse" class="min-h-[300px] card" style="background: #ffffff; border: 2px solid #f3f4f6; color: #000000;">
+            {% include 'ai_status.html' %}
+            <div class="text-center py-20" style="color: #000000;">
+                <i class="fas fa-magic text-6xl mb-6" style="color: #000000;"></i>
+                <p class="text-2xl font-semibold">AI Assistant ready</p>
+                <p class="text-lg mt-2">Your conversation will appear here</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Navigation -->
+    <div class="text-center mt-20">
+        <a href="/dashboard/" class="btn bg-gradient-to-l from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 inline-flex items-center gap-4 px-12 py-6 mx-auto text-xl font-bold rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300">
+            <i class="fas fa-arrow-left"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+.btn {
+    transition: all 0.3s ease;
+}
+.card {
+    border-radius: 2rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+</style>
+
+<script>
+let isChatOpen = false;
+
+function toggleChat() {
+    const chat = document.getElementById('aiChat');
+    const toggleBtn = document.getElementById('aiToggle');
+    isChatOpen = !isChatOpen;
+    chat.style.display = isChatOpen ? 'block' : 'none';
+    toggleBtn.innerHTML = isChatOpen ? '<i class="fas fa-times mr-4"></i>Close AI' : '<i class="fas fa-comments mr-4"></i>Ask AI';
+    toggleBtn.classList.toggle('bg-red-500', isChatOpen);
+    toggleBtn.classList.toggle('bg-purple-500', !isChatOpen);
+}
+
+function quickQuery(question) {
+    document.getElementById('aiQuery').value = question;
+    askAI();
+}
+
+async function askAI() {
+    const query = document.getElementById('aiQuery').value.trim();
+    if (!query) {
+        alert('Please enter a question');
+        return;
+    }
+
+    const responseDiv = document.getElementById('aiResponse');
+    responseDiv.innerHTML = `
+        <div class="flex items-center justify-center p-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-purple-200 border-t-purple-500 mr-4"></div>
+            <div>
+                <h4 class="font-bold text-2xl text-purple-800">AI Thinking...</h4>
+                <p class="text-purple-600">Generating response</p>
+            </div>
+        </div>
+    `;
+
+    try {
+        const res = await fetch('/ai/chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query})
+        });
+        const result = await res.json();
+        
+        if (result.answer) {
+            responseDiv.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 p-6 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-3xl border border-purple-200">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                            <i class="fas fa-robot text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-xl text-gray-800 mb-3 flex items-center gap-2">
+                                <i class="fas fa-brain text-purple-500"></i>AI Assistant
+                            </h4>
+                            <div class="whitespace-pre-wrap text-gray-800 leading-relaxed prose max-w-none">${result.answer}</div>
+                            <div class="mt-4 pt-4 border-t border-purple-200 text-xs text-gray-500 flex justify-between">
+                                <span>AI</span>
+                                <span>${new Date().toLocaleTimeString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            responseDiv.innerHTML = `
+                <div class="p-8 text-center bg-gradient-to-r from-red-50 to-orange-50 border-2 border-red-200 rounded-3xl">
+                    <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                    <h4 class="font-bold text-xl text-red-800 mb-2">${result.error || 'Service temporarily unavailable'}</h4>
+                    <p class="text-red-600">Please try again</p>
+                </div>
+            `;
+        }
+        
+        document.getElementById('aiQuery').value = '';
+        responseDiv.scrollIntoView({ behavior: 'smooth' });
+    } catch (error) {
+        responseDiv.innerHTML = `
+            <div class="p-8 text-center bg-gradient-to-r from-red-50 to-orange-50 border-2 border-red-200 rounded-3xl">
+                <i class="fas fa-network-wired text-4xl text-red-500 mb-4"></i>
+                <h4 class="font-bold text-xl text-red-800 mb-2">Connection Error</h4>
+                <p class="text-red-600">${error.message}</p>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}
+

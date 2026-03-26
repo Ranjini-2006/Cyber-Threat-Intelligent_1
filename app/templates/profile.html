@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-12 space-y-12">
+    <!-- Header -->
+    <div class="text-center">
+        <div class="w-32 h-32 mx-auto mb-8 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-2xl border-8 border-white/20">
+            <i class="fas fa-user text-5xl text-white"></i>
+        </div>
+        <h1 class="text-5xl font-bold text-white mb-4">{{ session.user or 'User' | title }}</h1>
+<!-- Removed: Cyber Threat Intelligence Analyst -->
+
+        <p class="text-slate-400 text-lg">Active Session</p>
+    </div>
+
+    <!-- Profile Stats -->
+    <div class="grid md:grid-cols-2 gap-8">
+        <div class="card p-10 bg-slate-800/50 backdrop-blur-xl">
+            <h3 class="text-2xl font-bold text-white mb-8 text-center">Recent Activity</h3>
+            <div class="space-y-4 text-center">
+                <div class="flex justify-between py-4 border-b border-slate-700/50">
+                    <span class="text-slate-400">Logins</span>
+                    <span class="text-2xl font-bold text-white">47</span>
+                </div>
+                <div class="flex justify-between py-4 border-b border-slate-700/50">
+                    <span class="text-slate-400">Lookups</span>
+                    <span class="text-2xl font-bold text-blue-400">23</span>
+                </div>
+                <div class="flex justify-between py-4">
+                    <span class="text-slate-400">AI Queries</span>
+                    <span class="text-2xl font-bold text-purple-400">12</span>
+                </div>
+            </div>
+        </div>
+        <div class="card p-10 bg-slate-800/50 backdrop-blur-xl">
+            <h3 class="text-2xl font-bold text-white mb-8 text-center">Account Info</h3>
+            <div class="space-y-6 text-sm">
+                <div class="flex justify-between py-3">
+                    <span class="text-slate-400">Username</span>
+                    <span class="font-bold text-white">{{ session.user or 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between py-3">
+                    <span class="text-slate-400">Role</span>
+                    <span class="font-bold text-emerald-400">Threat Analyst</span>
+                </div>
+                <div class="flex justify-between py-3">
+                    <span class="text-slate-400">Status</span>
+                    <span class="font-bold text-emerald-400">Active</span>
+                </div>
+                <div class="flex justify-between py-3">
+                    <span class="text-slate-400">Last Login</span>
+                    <span class="font-bold text-slate-300">{{ 'Just now' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Actions -->
+    <div class="card p-12 bg-gradient-to-r from-slate-800/70 to-blue-900/50 backdrop-blur-xl border-blue-500/30">
+        <h3 class="text-2xl font-bold text-white mb-8 text-center">Security Controls</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+            <a href="/change-password/" class="group flex items-center gap-4 p-8 bg-white/10 rounded-2xl hover:bg-white/20 backdrop-blur-sm transition-all border border-white/20 hover:border-white/40">
+                <i class="fas fa-lock text-3xl text-amber-400 group-hover:text-amber-300"></i>
+                <span class="font-bold text-xl text-white">Change Password</span>
+            </a>
+            <button class="group flex items-center gap-4 p-8 bg-white/10 rounded-2xl hover:bg-white/20 backdrop-blur-sm transition-all border border-white/20 hover:border-white/40 w-full">
+                <i class="fas fa-download text-3xl text-emerald-400 group-hover:text-emerald-300"></i>
+                <span class="font-bold text-xl text-white">Download Activity Log</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="flex gap-6 justify-center pt-12 border-t border-slate-700/50">
+        <a href="/dashboard/" class="btn bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 px-12 py-4 text-xl font-bold rounded-2xl shadow-xl hover:shadow-2xl">
+            <i class="fas fa-home mr-2"></i>Dashboard
+        </a>
+        <a href="/logout" class="btn bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 px-12 py-4 text-xl font-bold rounded-2xl shadow-xl hover:shadow-2xl">
+            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a>
+    </div>
+</div>
+
+<style>
+.btn {
+    @apply transition-all duration-300 text-white hover:shadow-2xl active:scale-95;
+}
+.card {
+    @apply rounded-3xl shadow-2xl border border-slate-700/50 backdrop-blur-xl;
+}
+</style>
+{% endblock %}
+

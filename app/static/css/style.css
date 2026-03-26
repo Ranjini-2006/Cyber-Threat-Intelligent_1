@@ -1,0 +1,90 @@
+/* PURE WHITE MONOCHROME THEME - Bold Text */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap');
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 600;
+  line-height: 1.6;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* ALL WHITE THEME + BOLD */
+h1, h2, h3, h4, h5, h6, p, td, th, li, span, label, a, div, input::placeholder {
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #ffffff;
+}
+
+.card {
+  background: #ffffff !important;
+  border: 2px solid #f3f4f6;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: none;
+  margin-bottom: 2rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.table th {
+  background: #f9fafb;
+  color: #000000 !important;
+  padding: 1.5rem;
+  font-weight: 700 !important;
+}
+
+.table td {
+  padding: 1.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  color: #000000 !important;
+}
+
+.btn {
+  background: #f3f4f6 !important;
+  color: #000000 !important;
+  border: 2px solid #e5e7eb;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #e5e7eb !important;
+}
+
+input, textarea, select {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #f3f4f6 !important;
+  border-radius: 12px;
+  padding: 1rem;
+  font-weight: 600 !important;
+}
+
+.text-high { color: #dc2626 !important; font-weight: 700 !important; }
+.text-med { color: #d97706 !important; font-weight: 700 !important; }
+.text-low { color: #059669 !important; font-weight: 700 !important; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  body { font-size: 16px; }
+  .container { padding: 1rem; }
+}

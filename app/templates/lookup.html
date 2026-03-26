@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-12 py-12">
+    <div class="text-center mb-20">
+        <h1 class="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-6">
+            Threat Intelligence Lookup
+        </h1>
+        <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">Analyze IPs and domains against VirusTotal, AbuseIPDB, and global threat feeds</p>
+    </div>
+
+    <div class="card shadow-2xl border-blue-500/20">
+        <div class="p-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center flex items-center justify-center gap-3 mx-auto max-w-md">
+                <i class="fas fa-magnifying-glass text-blue-500 text-4xl"></i>
+                Search for Threats
+            </h2>
+            <div class="max-w-2xl mx-auto space-y-6">
+                <div class="relative">
+                    <i class="fas fa-globe absolute left-5 top-6 text-gray-400 text-xl z-10 pointer-events-none"></i>
+                    <input type="text" id="query" placeholder="Enter IP address or domain e.g., 8.8.8.8 or google.com" 
+                           class="w-full pl-16 pr-6 py-6 text-xl border-2 border-gray-200 rounded-3xl focus:ring-8 focus:ring-blue-200 focus:border-blue-500 shadow-lg transition-all duration-500 bg-white/80 backdrop-blur-sm text-gray-900 placeholder-gray-400 font-medium">
+                </div>
+                <button onclick="lookupThreat()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-6 px-12 rounded-3xl text-xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 block mx-auto">
+                    <i class="fas fa-bolt mr-3"></i>Analyze Threat Level
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lookupResult" style="display: none;" class="card shadow-2xl border-green-500/20">
+        <div class="p-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-12 flex items-center gap-4 text-center justify-center">
+                <i class="fas fa-shield-check text-green-500 text-4xl"></i>
+                Analysis Complete
+            </h3>
+            <div id="threatLevelCard" class="text-center p-10 rounded-3xl border-4 shadow-xl mb-8">
+                <!-- Dynamic content -->
+            </div>
+            <div id="detailsCard" class="p-8 rounded-3xl border shadow-xl bg-white/50 backdrop-blur-sm">
+                <!-- Dynamic content -->
+            </div>
+            <div class="mt-12 p-8 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-3xl">
+                <h4 class="text-2xl font-bold text-blue-800 mb-4 flex items-center gap-3">
+                    <i class="fas fa-lightbulb"></i>Intelligence Summary
+                </h4>
+                <p class="text-lg text-blue-700 leading-relaxed" id="summaryText">
+                    Results will appear here...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="/dashboard/" class="inline-flex items-center gap-4 px-16 py-6 bg-gradient-to-l from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold text-xl rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+.card {
+    @apply rounded-3xl shadow-2xl backdrop-blur-xl;
+}
+</style>
+
+<script>
+function lookupThreat() {
+    const query = document.getElementById('query').value.trim();
+    if (!query) {
+        const input = document.getElementById('query');
+        input.style.animation = 'shake 0.5s ease-in-out';
+        setTimeout(() => input.style.animation = '', 500);
+        input.focus();
+        return;
+    }
+
+    const resultDiv = document.getElementById('lookupResult');
+    const threatLevelCard = document.getElementById('threatLevelCard');
+    const detailsCard = document.getElementById('detailsCard');
+    const summaryText = document.getElementById('summaryText');
+
+    // Show loading
+    resultDiv.style.display = 'block';
+    threatLevelCard.innerHTML = `
+        <div class="flex items-center justify-center p-12">
+            <div class="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 border-t-blue-500 mr-6"></div>
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-blue-800 mb-2">Analyzing ${query}...</h3>
+                <p class="text-xl text-blue-600">VirusTotal + AbuseIPDB scan</p>
+            </div>
+        </div>
+    `;
+    detailsCard.innerHTML = '<div class="p-12 text-center text-gray-500">Loading intelligence...</div>';
+
+    // Fetch data
+    const isIP = query.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) || query.includes(':');
+    const endpoint = `/lookup/${isIP ? 'ip' : 'domain'}/${encodeURIComponent(query)}`;
+
+    fetch(endpoint)
+        .then(response => {
+            if (!response.ok) throw new Error(`Server error: ${response.status}`);
+            return response.json();
+        })
+        .then(result => {
+            const abuseScore = result.abuseipdb?.data?.abuseConfidenceScore || 0;
+            const vtData = result.virustotal;
+            const threat_level = result.threat_level || 'low';
+            const hasThreats = abuseScore > 30 || vtData;
+
+            // Threat level card
+            threatLevelCard.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-col items-center gap-6 p-12 bg-gradient-to-br ${threat_level === 'high' ? 'from-red-100 to-orange-100 border-red-300' : 'from-green-100 to-emerald-100 border-green-300'} rounded-3xl border-4 shadow-2xl">
+                        <div class="text-7xl">
+                            <i class="fas ${threat_level === 'high' ? 'fa-exclamation-triangle' : 'fa-check-circle'} text-${threat_level === 'high' ? 'red' : 'green'}-500"></i>
+                        </div>
+                        <h3 class="text-4xl font-bold text-${threat_level === 'high' ? 'red' : 'green'}-800">${threat_level.toUpperCase()} RISK</h3>
+                        <div class="w-64 bg-gray-200 rounded-full h-6 mx-auto">
+                            <div class="bg-${threat_level === 'high' ? 'red' : 'green'}-500 h-6 rounded-full shadow-lg transition-all duration-1000" style="width: ${Math.min(abuseScore, 100)}%"></div>
+                        </div>
+                        <p class="text-2xl font-bold text-${threat_level === 'high' ? 'red' : 'green'}-700">${abuseScore}% Confidence</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <p class="text-xl font-bold text-gray-800">${query}</p>
+                        <p class="text-lg text-gray-600">${isIP ? 'IP Address' : 'Domain Name'}</p>
+                    </div>
+                </div>
+            `;
+
+            // Details
+            detailsCard.innerHTML = `
+                <div class="space-y-8">
+                    <div>
+                        <h4 class="font-bold text-2xl text-gray-800 mb-6 flex items-center gap-3">
+                            <i class="fas fa-bug text-red-500 text-xl"></i>VirusTotal Results
+                        </h4>
+                        <div class="bg-gray-50 p-6 rounded-2xl overflow-auto max-h-64">
+                            <pre class="text-sm font-mono">${JSON.stringify(result.virustotal || 'No detections', null, 2)}</pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-2xl text-gray-800 mb-6 flex items-center gap-3">
+                            <i class="fas fa-shield-alt text-orange-500 text-xl"></i>AbuseIPDB
+                        </h4>
+                        <div class="bg-gray-50 p-6 rounded-2xl overflow-auto max-h-64">
+                            <pre class="text-sm font-mono">${JSON.stringify(result.abuseipdb || 'No abuse reports', null, 2)}</pre>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6 text-center p-6 bg-gradient-to-r from-gray-50 to-white rounded-2xl">
+                        <div>
+                            <span class="text-3xl font-bold text-${threat_level === 'high' ? 'red' : 'green'}-700 block">${threat_level.toUpperCase()}</span>
+                            <p class="text-sm text-gray-600">Threat Level</p>
+                        </div>
+                        <div>
+                            <span class="text-3xl font-bold text-blue-600 block">${new Date().toLocaleString()}</span>
+                            <p class="text-sm text-gray-600">Scan Time</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Summary
+            summaryText.textContent = threat_level === 'high' 
+                ? `⚠️ CRITICAL: ${query} flagged as high risk. AbuseIPDB score ${abuseScore}%. Immediate investigation recommended.`
+                : `✅ CLEAN: ${query} shows no current threats. Routine monitoring advised.`;
+
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        })
+        .catch(error => {
+            threatLevelCard.innerHTML = `
+                <div class="flex flex-col items-center justify-center p-24 text-center">
+                    <i class="fas fa-exclamation-triangle text-8xl text-orange-500 mb-8 opacity-80"></i>
+                    <h3 class="text-4xl font-bold text-orange-800 mb-6">Lookup Failed</h3>
+                    <p class="text-2xl text-orange-600 mb-8">${error.message}</p>
+                    <p class="text-xl text-gray-600">API keys required for full analysis or network issue</p>
+                </div>
+            `;
+            detailsCard.innerHTML = '<div class="p-12 text-center text-gray-500 italic">Demo mode active - add API keys for full intelligence</div>';
+        });
+}
+</script>
+{% endblock %}
+
